@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permainan Matematika Sederhana</title>
+    <style>
+        /* CSS Disederhanakan untuk Kapasitas Ringan */
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f4f4f4;
+            margin: 0;
+        }
+
+        .game-container {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        h1, h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        /* Styling Input dan Tombol Umum */
+        input[type="text"], input[type="number"], .btn {
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            background-color: #007bff;
+            border: none;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Screen-specific Styles */
+        .screen {
+            display: none;
+        }
+        
+        /* Tombol Operasi */
+        #operation-screen button[data-op="+"], #operation-screen button[data-op="-"] {
+            background-color: #28a745;
+        }
+        #operation-screen button[data-op="*"], #operation-screen button[data-op="/"] {
+            background-color: #6c757d;
+        }
+        #operation-screen button[data-op="+"]:hover, #operation-screen button[data-op="-"]:hover {
+            background-color: #1e7e34;
+        }
+        #operation-screen button[data-op="*"]:hover, #operation-screen button[data-op="/"]:hover {
+            background-color: #5a6268;
+        }
+
+
+        /* Tombol Level */
+        #level-screen button {
+            background-color: #ffc107;
+            color: #333;
+        }
+        #level-screen button:hover {
+            background-color: #e0a800;
+        }
+
+        /* Game Screen */
+        #question {
+            font-size: 3em;
+            margin: 15px 0;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        #visual-question-container {
+            font-size: 1.5em;
+            margin: 10px 0;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px dashed #ccc;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        
+        /* --- VISUAL CSS --- */
+        .visual-operand {
+            padding: 5px;
+            font-size: 1.2em; 
+            min-height: 30px;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap; 
+            justify-content: center; 
+            gap: 5px; 
+            line-height: 1.2; 
+            margin-bottom: 10px;
+        }
+        
+        .visual-operand > span {
+            display: inline-block;
+            margin: 0 1px;
+        }
+
+        .operator-symbol {
+            font-size: 1.5em; 
+            font-weight: bold;
+            color: #dc3545;
+            margin: 5px 0;
+        }
+
+        #submit-button {
+            background-color: #dc3545;
+            width: auto;
+            padding: 10px 20px;
+        }
+        #submit-button:hover {
+             background-color: #c82333;
+        }
+        
+        #result {
+            margin-top: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            min-height: 20px;
+        }
+        
+        #score-display {
+            font-size: 1.2em;
+            color: #17a2b8;
+            margin-bottom: 15px;
+        }
+        
+        .back-btn {
+            margin-top: 10px;
+            background: none;
+            border: none;
+            color: #007bff;
+            cursor: pointer;
+            font-size: 0.9em;
+            text-decoration: underline;
+        }
+        .back-btn:hover {
+            color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>Permainan Matematika</h1>
+
+    <div id="login-screen" class="screen" style="display: block;">
+        <h2>Selamat Datang!</h2>
+        <input type="text" id="player-name" placeholder="Masukkan Nama Kamu">
+        <button id="start-menu-button" class="btn">Mulai</button>
+    </div>
+
+    <div id="operation-screen" class="screen">
+        <div id="player-info"></div>
+        <h2>Pilih Jenis Latihan:</h2>
+        <button class="btn op-btn" data-op="+">Penjumlahan - (Visual)</button>
+        <button class="btn op-btn" data-op="-">Pengurangan - (Visual)</button>
+        <button class="btn op-btn" data-op="*">Perkalian - (Teks)</button>
+        <button class="btn op-btn" data-op="/">Pembagian - (Teks)</button>
+        <button class="back-btn" data-target="login-screen">Kembali ke Menu Awal</button>
+    </div>
+
+    <div id="level-screen" class="screen">
+        <h2>Pilih Tingkat Kesulitan:</h2>
+        <button class="btn level-btn" data-max="10">Level 1: Angka 1-10</button>
+        <button class="btn level-btn" data-max="25">Level 2: Angka 1-25</button>
+        <button class="btn level-btn" data-max="50">Level 3: Angka 1-50</button>
+        <button class="btn level-btn" data-max="100">Level 4: Angka 1-100</button>
+        <button class="back-btn" data-target="operation-screen">Kembali ke Pilihan Operasi</button>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div id="score-display">Skor: <span id="current-score">0</span></div>
+        
+        <div id="visual-question-container">
+            <div id="operand1-visual" class="visual-operand"></div>
+            <div id="operator-visual" class="operator-symbol"></div>
+            <div id="operand2-visual" class="visual-operand"></div>
+            <div id="equals-visual" class="operator-symbol">= ?</div>
+        </div>
+
+        <div id="question"></div>
+
+        <input type="number" id="answer-input" placeholder="Jawabanmu" autofocus>
+        
+        <button id="submit-button" class="btn">Cek Jawaban</button>
+        
+        <div id="result"></div>
+        
+        <button class="back-btn" data-target="level-screen">Ganti Level / Operasi</button>
+    </div>
+</div>
+
+<script>
+    // --- VARIABEL GLOBAL ---
+    let playerName = '';
+    let score = 0;
+    let correctAnswer = 0;
+    let currentOperator = ''; 
+    let maxNumber = 10; 
+    let currentVisualItem = ''; 
+    let highScore = 0; 
+    
+    // VARIABEL: Variasi Emoji
+    const visualObjects = [
+        '⚽️', '🏀', '🏐', '🍓', '🌴', '⭐', '🐜', '🍎', '🍌', '🍇', '🎁', '🎈', '👑',
+        '🐒', '🐕', '🐅', '🐐', '🐈', '🐎', '🐢', '🦋', '🐠', '🐳', '🐘', '🐄', 
+        '🌎', '🌙', '🐦', '🐍', '🦆', '🐖', 
+        '🐫', '🦒', '🐘', '🦏', '🐀', '🐇', '🚗', '🚂', '🐓'
+    ];
+    
+    // --- PESAN MOTIVASI ---
+    const positiveMessages = [
+        "🎉 Fantastis!", 
+        "🥳 Luar Biasa!", 
+        "✨ Hebat Sekali!", 
+        "💯 Benar! Kamu Jenius!", 
+        "🌟 Teruskan!", 
+        "✅ Pintar!",
+        "👏 Keren!"
+    ];
+
+    const encouragementMessages = [
+        "❌ Hampir benar! Coba lagi.",
+        "❌ Ups! Jangan menyerah, semangat!",
+        "❌ Itu bukan jawabannya. Ingat-ingat lagi!",
+        "❌ Tidak apa-apa. Kita coba soal berikutnya!"
+    ];
+
+    // --- ELEMEN DOM ---
+    const screens = {
+        login: document.getElementById('login-screen'),
+        operation: document.getElementById('operation-screen'),
+        level: document.getElementById('level-screen'),
+        game: document.getElementById('game-screen')
+    };
+    
+    const playerNameInput = document.getElementById('player-name');
+    const startMenuButton = document.getElementById('start-menu-button');
+    const playerInfo = document.getElementById('player-info');
+    
+    const visualContainer = document.getElementById('visual-question-container');
+    const operand1Visual = document.getElementById('operand1-visual');
+    const operand2Visual = document.getElementById('operand2-visual');
+    const operatorVisual = document.getElementById('operator-visual');
+    const equalsVisual = document.getElementById('equals-visual');
+    const questionElement = document.getElementById('question'); 
+
+    const answerInput = document.getElementById('answer-input');
+    const submitButton = document.getElementById('submit-button');
+    const resultElement = document.getElementById('result');
+    const scoreDisplay = document.getElementById('current-score');
+    
+    // --- FUNGSI TAMPILAN (SCREEN MANAGER) ---
+    
+    function loadHighScore() {
+        const storedScore = localStorage.getItem('mathHighScore');
+        if (storedScore) {
+            highScore = parseInt(storedScore);
+        } else {
+            highScore = 0;
+        }
+    }
+    
+    function showScreen(screenName) {
+        Object.values(screens).forEach(screen => {
+            screen.style.display = 'none';
+        });
+        screens[screenName].style.display = 'block';
+        
+        document.querySelector('h1').textContent = 'Permainan Matematika';
+        
+        if (screenName === 'game') {
+            answerInput.focus();
+        } else if (screenName === 'operation') {
+            // Logika ketika kembali ke menu operasi (setelah bermain)
+            if (score > 0) {
+                 if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('mathHighScore', highScore);
+                    alert(`Skor Tertinggi BARU! 🎉 ${playerName} berhasil mendapatkan ${score}!`);
+                 } else {
+                    alert(`Selamat, ${playerName}! Skor totalmu adalah ${score}!`);
+                 }
+            }
+            playerInfo.textContent = `Halo, ${playerName}! Skor Tertinggi Saat Ini: ${highScore}. Pilih Jenis Latihan:`; 
+            score = 0; // <<< PERBAIKAN: RESET SKOR DI SINI
+            scoreDisplay.textContent = score; // Pastikan tampilan skor juga 0
+        } else if (screenName === 'login') {
+            loadHighScore();
+            playerNameInput.value = '';
+            playerName = '';
+            score = 0;
+            scoreDisplay.textContent = score; // Pastikan tampilan skor juga 0
+            playerNameInput.focus();
+        }
+    }
+
+    // --- FUNGSI UTILITAS ---
+    function getRandomNumber(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function getOperationName(operator) {
+        switch (operator) {
+            case '+': return 'Penjumlahan';
+            case '-': return 'Pengurangan';
+            case '*': return 'Perkalian';
+            case '/': return 'Pembagian';
+            default: return '';
+        }
+    }
+    
+    function getRandomMessage(messageArray) {
+        const index = Math.floor(Math.random() * messageArray.length);
+        return messageArray[index];
+    }
+    
+    function createVisuals(count, item) {
+        const items = Array(count).fill(`<span>${item}</span>`);
+        return items.join('');
+    }
+
+    // --- FUNGSI PERMAINAN INTI ---
+
+    function generateQuestion() {
+        let num1, num2, operatorSymbol;
+        const isVisualOp = (currentOperator === '+' || currentOperator === '-');
+
+        if (isVisualOp) {
+            // Mode Visual (Penjumlahan & Pengurangan)
+            visualContainer.style.display = 'flex';
+            questionElement.style.display = 'none';
+            
+            const visualMax = Math.min(15, maxNumber); 
+            
+            currentVisualItem = visualObjects[getRandomNumber(0, visualObjects.length - 1)];
+
+            operatorSymbol = currentOperator;
+            
+            if (currentOperator === '+') {
+                num1 = getRandomNumber(1, visualMax); 
+                num2 = getRandomNumber(1, visualMax);
+                correctAnswer = num1 + num2;
+                operatorVisual.textContent = '+';
+                operand2Visual.innerHTML = createVisuals(num2, currentVisualItem); 
+            } else { // Pengurangan
+                num1 = getRandomNumber(Math.floor(visualMax / 2) + 1, visualMax); 
+                num2 = getRandomNumber(1, num1 - 1); 
+                correctAnswer = num1 - num2;
+                
+                operatorVisual.innerHTML = `ambil ${num2} buah ➖`;
+                operand2Visual.innerHTML = `<span style="color:#dc3545; font-weight:bold;">Hilangkan: ${'❌'.repeat(num2)}</span>`;
+            }
+            
+            operand1Visual.innerHTML = createVisuals(num1, currentVisualItem);
+            equalsVisual.textContent = '= ?';
+
+        } else {
+            // Mode Teks (Perkalian & Pembagian)
+            visualContainer.style.display = 'none';
+            questionElement.style.display = 'block';
+
+            if (currentOperator === '*') {
+                const multMax = Math.min(10, maxNumber);
+                num1 = getRandomNumber(1, multMax); 
+                num2 = getRandomNumber(1, multMax); 
+                correctAnswer = num1 * num2;
+                operatorSymbol = '×';
+            } else { // Pembagian
+                const divMax = Math.min(10, maxNumber); 
+                const quotient = getRandomNumber(1, divMax); 
+                const divisor = getRandomNumber(1, divMax);
+                num1 = divisor * quotient; 
+                num2 = divisor;            
+                correctAnswer = quotient;
+                operatorSymbol = '÷';
+            }
+            
+            questionElement.textContent = `${num1} ${operatorSymbol} ${num2} = ?`;
+        }
+        
+        answerInput.value = '';
+        answerInput.focus();
+        resultElement.textContent = '';
+    }
+
+    function checkAnswer() {
+        const userAnswer = parseInt(answerInput.value);
+
+        if (isNaN(userAnswer)) {
+            resultElement.textContent = 'Masukkan angka yang valid!';
+            resultElement.style.color = '#ffc107';
+            answerInput.focus();
+            return;
+        }
+
+        if (userAnswer === correctAnswer) {
+            resultElement.textContent = getRandomMessage(positiveMessages);
+            resultElement.style.color = '#28a745'; 
+            score++;
+            scoreDisplay.textContent = score;
+        } else {
+            resultElement.textContent = getRandomMessage(encouragementMessages);
+            resultElement.style.color = '#dc3545'; 
+        }
+        
+        setTimeout(generateQuestion, 1500); 
+    }
+
+    // --- INITIALISASI GAME ---
+    
+    function initGame(max) {
+        maxNumber = max;
+        const opName = getOperationName(currentOperator);
+        document.querySelector('h1').textContent = `Latihan ${opName} (1-${maxNumber})`;
+        
+        showScreen('game');
+        generateQuestion();
+    }
+
+    // --- EVENT LISTENERS ---
+
+    // 1. Tombol Mulai (Login)
+    startMenuButton.addEventListener('click', function() {
+        playerName = playerNameInput.value.trim();
+        if (playerName.length < 2) {
+            alert('Mohon masukkan nama Anda untuk memulai.');
+            return;
+        }
+        showScreen('operation');
+    });
+    playerNameInput.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            startMenuButton.click();
+        }
+    });
+
+    // 2. Tombol Pilihan Operasi
+    document.querySelectorAll('.op-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            currentOperator = this.dataset.op;
+            showScreen('level');
+        });
+    });
+
+    // 3. Tombol Pilihan Level/Kesulitan
+    document.querySelectorAll('.level-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const max = parseInt(this.dataset.max);
+            score = 0; 
+            scoreDisplay.textContent = score;
+            initGame(max);
+        });
+    });
+
+    // 4. Tombol Cek Jawaban
+    submitButton.addEventListener('click', checkAnswer);
+
+    // 5. Tombol Enter pada input jawaban
+    answerInput.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            checkAnswer();
+        }
+    });
+    
+   // 6. Tombol Kembali (FIX: kembali ke layar yang BENAR)
+   document.querySelectorAll('.back-btn').forEach(button => {
+       button.addEventListener('click', function () {
+           const targetScreen = this.dataset.target;
+
+           if (targetScreen === 'login-screen') {
+               showScreen('login');        // Selamat Datang
+           } 
+           else if (targetScreen === 'operation-screen') {
+               showScreen('operation');    // Pilihan Operasi
+           } 
+           else if (targetScreen === 'level-screen') {
+               showScreen('level');        // Pilihan Level
+           }
+       });
+   });
+
+
+    // Mulai dengan layar login
+    showScreen('login');
+</script>
+
+</body>
+</html>
